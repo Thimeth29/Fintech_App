@@ -161,7 +161,7 @@ class _CommunityFundPracticeState extends State<CommunityFundPractice> {
                 StatTile(label: 'Pot each round', value: formatRs(pot, decimals: 0)),
                 StatTile(label: 'You pay in total', value: formatRs(pot, decimals: 0), sub: '$_members × ${formatRs(contribution, decimals: 0)}'),
                 StatTile(label: 'Your pot', value: shortDate(potDate), sub: _turn == 1 ? 'today' : 'round $_turn'),
-                StatTile(label: 'Interest', value: 'None', sub: 'you get back what you put in'),
+                const StatTile(label: 'Interest', value: 'None', sub: 'you get back what you put in'),
               ]),
               const SizedBox(height: 6),
               TextButton.icon(

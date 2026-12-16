@@ -85,7 +85,8 @@ Future<void> _loadRealisticFont() async {
     '500': 'medium', '600': 'bold', '700': 'bold', '800': 'black', '900': 'black',
   };
   for (final e in faces.entries) {
-    final file = File('${fontsDir.path}${Platform.pathSeparator}roboto-${e.value}.ttf');
+    final face = '${e.value[0].toUpperCase()}${e.value.substring(1)}';
+    final file = File('${fontsDir.path}${Platform.pathSeparator}Roboto-$face.ttf');
     if (!file.existsSync()) continue;
     for (final family in const ['Poppins', 'Inter']) {
       final loader = FontLoader('${family}_${e.key}')
@@ -98,6 +99,7 @@ Future<void> _loadRealisticFont() async {
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
+    SupabaseConfig.setCredentials('', '');
     await SupabaseConfig.initialize();
     await _loadRealisticFont();
   });
@@ -164,10 +166,9 @@ void main() {
         }
         expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
 
-        // Unmount, then run out any one-shot timers the screens scheduled
-        // (refresh delays, carousels) so the binding doesn't flag them.
+        // Unmount and flush the final frame so disposed animations release.
         await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(minutes: 2));
+        await tester.pump();
       });
     }
   }

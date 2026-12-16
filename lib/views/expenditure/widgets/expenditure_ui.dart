@@ -85,7 +85,14 @@ class TagChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
-          Text(label, style: expText(11, weight: FontWeight.w700, color: color)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: expText(11, weight: FontWeight.w700, color: color),
+            ),
+          ),
         ],
       ),
     );

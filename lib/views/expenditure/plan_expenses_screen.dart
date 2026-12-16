@@ -559,7 +559,14 @@ class _CategoryPie extends StatelessWidget {
               Container(width: 10, height: 10,
                   decoration: BoxDecoration(color: _colors[i % _colors.length], shape: BoxShape.circle)),
               const SizedBox(width: 6),
-              Text('${entries[i].key} ${formatRs(entries[i].value, decimals: 0)}', style: expText(12.5)),
+              Flexible(
+                child: Text(
+                  '${entries[i].key} ${formatRs(entries[i].value, decimals: 0)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: expText(12.5),
+                ),
+              ),
             ]),
         ]),
       ],

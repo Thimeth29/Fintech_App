@@ -124,7 +124,7 @@ class _TradeSheetState extends State<TradeSheet> {
           '${pnl == null ? '' : ' · ${pnl >= 0 ? 'profit' : 'loss'} ${formatRs(pnl.abs())}'}',
         ),
         action: SnackBarAction(
-          label: 'Ask FinBot',
+          label: 'Ask XAI',
           textColor: Colors.white,
           onPressed: () => AskFinBotButton.open(
             nav.context,

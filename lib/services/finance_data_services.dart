@@ -18,7 +18,12 @@ class FinanceSettingsService {
 
   Future<FinanceSettings?> save(String userId, {double? monthlyIncome, int? incomeDay}) async {
     final client = _client;
-    if (client == null) return null;
+    if (client == null) {
+      throw StateError('Supabase is not configured.');
+    }
+    if (userId.isEmpty) {
+      throw ArgumentError.value(userId, 'userId', 'Must not be empty.');
+    }
     final row = await client
         .from('finance_settings')
         .upsert(

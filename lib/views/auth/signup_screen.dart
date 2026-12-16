@@ -354,7 +354,9 @@ class _SignupScreenState extends State<SignupScreen> {
           if (_dateOfBirth != null) 'date_of_birth': isoDate(_dateOfBirth!),
           ...profileFields,
         });
-        if (_availableForGroups && !_isUnder18) await _optIntoCommunity(name, phone);
+        if (_availableForGroups && !_isUnder18) {
+          await _optIntoCommunity(name, phone);
+        }
         if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -522,22 +524,31 @@ class _SignupScreenState extends State<SignupScreen> {
                 child: Column(
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Step $displayStep of 5',
-                          style: AppFonts.text(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.onGlassMuted,
+                        Expanded(
+                          child: Text(
+                            'Step $displayStep of 5',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.text(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.onGlassMuted,
+                            ),
                           ),
                         ),
-                        Text(
-                          categoryText,
-                          style: AppFonts.text(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.onGlassMuted,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            categoryText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: AppFonts.text(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.onGlassMuted,
+                            ),
                           ),
                         ),
                       ],

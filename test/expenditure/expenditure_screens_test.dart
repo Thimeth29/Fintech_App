@@ -38,7 +38,8 @@ Future<void> _loadFonts() async {
     'regular': 'regular', '500': 'medium', '600': 'bold', '700': 'bold', '800': 'black',
   };
   for (final e in faces.entries) {
-    final f = File('${dir.path}${Platform.pathSeparator}roboto-${e.value}.ttf');
+    final face = '${e.value[0].toUpperCase()}${e.value.substring(1)}';
+    final f = File('${dir.path}${Platform.pathSeparator}Roboto-$face.ttf');
     if (!f.existsSync()) continue;
     for (final family in const ['Poppins', 'Inter']) {
       await (FontLoader('${family}_${e.key}')..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())))).load();
@@ -149,6 +150,7 @@ const _cases = <(double, double)>[(360, 1.0), (414, 1.0), (1280, 1.0), (360, 1.3
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
+    SupabaseConfig.setCredentials('', '');
     await SupabaseConfig.initialize();
     await _loadFonts();
   });
@@ -187,7 +189,7 @@ void main() {
             reason: problems.join('\n'));
 
         await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(minutes: 2));
+        await tester.pump();
       });
     }
   }

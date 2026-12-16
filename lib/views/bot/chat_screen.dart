@@ -12,6 +12,7 @@ import '../../services/auth_service.dart';
 import '../../core/config/gemini_config.dart';
 import '../../viewmodels/chat_viewmodel.dart';
 import '../../viewmodels/sandbox_viewmodel.dart';
+import 'widgets/xai_markdown_response.dart';
 
 const List<(String, String, String, IconData, Color)> _starterPrompts = [
   (
@@ -65,7 +66,7 @@ class ChatScreen extends StatefulWidget {
 
   const ChatScreen({
     super.key,
-    this.title = 'FinBot AI',
+    this.title = 'Financial XAI',
     this.seedContext,
     this.initialPrompt,
   });
@@ -274,8 +275,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   Expanded(
                     child: Text(
                       isConfigured
-                          ? 'FinBot Online • Sri Lanka LKR Grounding • Gemini 3.5'
-                          : 'FinBot Offline • Add GEMINI_API_KEY to connect',
+                          ? 'XAI ready • Gemini key configured'
+                          : 'XAI offline • Add GEMINI_API_KEY to connect',
                       style: AppFonts.text(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -328,7 +329,9 @@ class _ChatScreenState extends State<ChatScreen> {
                           category: vm.currentSession?.category,
                         );
                       }
-                      return const _TypingBubble();
+                      return _XaiProgressBubble(
+                        stage: vm.progressMessage ?? 'Generating your response',
+                      );
                     },
                   ),
           ),
@@ -386,7 +389,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       enabled: !vm.isSending,
                       style: AppFonts.text(color: AppColors.onGlass, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Ask FinBot about stocks, budget, or taxes...',
+                        hintText: 'Ask XAI about stocks, budgets, or financial decisions...',
                         hintStyle: AppFonts.text(color: AppColors.onGlassMuted, fontSize: 13),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
@@ -612,7 +615,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Ask FinBot a question and your conversations will appear here.',
+                              'Ask XAI a question and your conversations will appear here.',
                               textAlign: TextAlign.center,
                               style: AppFonts.text(
                                 fontSize: 12,
@@ -775,7 +778,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        // FinBot Hero Banner
+        // Financial XAI hero banner
         GlassCard(
           padding: const EdgeInsets.all(20),
           borderColor: AppColors.accentCyan.withValues(alpha: 0.45),
@@ -795,11 +798,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ],
                 ),
-                child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 30),
+                child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 30),
               ),
               const SizedBox(height: 12),
               Text(
-                'Ayubowan! I am FinBot 🇱🇰',
+                'Financial XAI for Sri Lanka 🇱🇰',
                 style: AppFonts.text(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
@@ -809,7 +812,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Your AI Personal Financial Coach and Investment Trainer for Sri Lanka. Grounded in CSE markets, Treasury Bills, bank FDs, and 50/30/20 LKR budgets.',
+                'An explainable financial assistant for Sri Lanka. Get clear answers with the key evidence, assumptions, and limitations behind them.',
                 textAlign: TextAlign.center,
                 style: AppFonts.text(
                   fontSize: 13,
@@ -945,7 +948,7 @@ class _Bubble extends StatelessWidget {
                   gradient: AppGradients.action,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 14),
+                child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 14),
               ),
             ],
             Flexible(
@@ -975,14 +978,17 @@ class _Bubble extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                   children: [
-                    SelectableText(
-                      message.content,
-                      style: AppFonts.text(
-                        fontSize: 14,
-                        color: isUser ? Colors.white : AppColors.onGlass,
-                        height: 1.45,
-                      ),
-                    ),
+                    if (isUser)
+                      SelectableText(
+                        message.content,
+                        style: AppFonts.text(
+                          fontSize: 14,
+                          color: Colors.white,
+                          height: 1.45,
+                        ),
+                      )
+                    else
+                      XaiMarkdownResponse(data: message.content),
                     const SizedBox(height: 6),
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1039,8 +1045,10 @@ class _Bubble extends StatelessWidget {
   }
 }
 
-class _TypingBubble extends StatelessWidget {
-  const _TypingBubble();
+class _XaiProgressBubble extends StatelessWidget {
+  const _XaiProgressBubble({required this.stage});
+
+  final String stage;
 
   @override
   Widget build(BuildContext context) {
@@ -1048,7 +1056,8 @@ class _TypingBubble extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.84),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
           color: AppColors.glassFill,
           borderRadius: const BorderRadius.only(
@@ -1060,23 +1069,51 @@ class _TypingBubble extends StatelessWidget {
           border: Border.all(color: AppColors.glassBorder),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.accentCyan,
+            Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                gradient: AppGradients.action,
+                shape: BoxShape.circle,
               ),
+              child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 17),
             ),
             const SizedBox(width: 10),
-            Text(
-              'FinBot is generating AI response...',
-              style: AppFonts.text(
-                fontSize: 13,
-                color: AppColors.onGlassMuted,
-                fontStyle: FontStyle.italic,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Financial XAI',
+                    style: AppFonts.text(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onGlass,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    child: Text(
+                      stage,
+                      key: ValueKey(stage),
+                      style: AppFonts.text(
+                        fontSize: 11,
+                        color: AppColors.onGlassMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  const SizedBox(
+                    height: 2,
+                    child: LinearProgressIndicator(
+                      color: AppColors.accentCyan,
+                      backgroundColor: AppColors.glassBorder,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

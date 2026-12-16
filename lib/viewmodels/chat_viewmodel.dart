@@ -12,7 +12,7 @@ import '../services/investment_service.dart';
 class ChatViewModel extends ChangeNotifier {
   AiService _aiService = AiService();
   bool _contextReady = false;
-  bool _loadingContext = false;
+  Future<void>? _contextLoadFuture;
 
   /// Active conversation session
   ChatSessionModel? currentSession;
@@ -24,13 +24,14 @@ class ChatViewModel extends ChangeNotifier {
   /// Messages in the active session
   List<ChatMessageModel> get messages => currentSession?.messages ?? [];
   bool isSending = false;
+  String? progressMessage;
 
   /// Starts a fresh, clean chat session without loading past conversation messages into the view
   void startNewChat([String? contextNote]) {
     final newId = DateTime.now().microsecondsSinceEpoch.toString();
     final greeting = (contextNote != null && contextNote.isNotEmpty)
-        ? "Hi, I'm FinBot 👋 $contextNote\nAsk me anything about investing on the CSE, budgeting, or your finances."
-        : "Hi, I'm FinBot 👋 your AI Personal Financial Coach for Sri Lanka 🇱🇰\n\nAsk me anything about Colombo Stock Exchange (CSE), Fixed Deposits, Treasury Bills, 50/30/20 Budgeting, or EPF/ETF.";
+        ? "I'm your Financial XAI 👋 $contextNote\nAsk me about CSE investing, budgeting, or your finances. I'll explain the key evidence and limitations."
+        : "I'm your Financial XAI for Sri Lanka 🇱🇰\n\nAsk about the Colombo Stock Exchange, fixed deposits, Treasury Bills, budgeting, EPF/ETF, or your recorded finances. I'll show the main evidence and assumptions behind my answer.";
 
     currentSession = ChatSessionModel(
       id: newId,
@@ -160,10 +161,19 @@ class ChatViewModel extends ChangeNotifier {
     );
   }
 
-  /// Loads live CSE market data (and user's financial history) into FinBot
-  Future<void> loadFinancialContext({String? userId, String? sandboxSummary}) async {
-    if (_contextReady || _loadingContext) return;
-    _loadingContext = true;
+  /// Loads available CSE data (and the user's financial history) into XAI.
+  Future<void> loadFinancialContext({String? userId, String? sandboxSummary}) {
+    if (_contextReady) return Future<void>.value();
+    return _contextLoadFuture ??= _loadFinancialContext(
+      userId: userId,
+      sandboxSummary: sandboxSummary,
+    );
+  }
+
+  Future<void> _loadFinancialContext({
+    String? userId,
+    String? sandboxSummary,
+  }) async {
     try {
       List<ExpenseModel>? expenses;
       List<InvestmentActionModel>? actions;
@@ -198,7 +208,7 @@ class ChatViewModel extends ChangeNotifier {
       _contextReady = true;
     } catch (_) {
     } finally {
-      _loadingContext = false;
+      _contextLoadFuture = null;
     }
   }
 
@@ -226,22 +236,35 @@ class ChatViewModel extends ChangeNotifier {
 
     session.messages.add(ChatMessageModel(role: ChatRole.user, content: userText));
     isSending = true;
+    progressMessage = _contextReady
+        ? 'Preparing your response'
+        : 'Checking available financial context';
     notifyListeners();
 
     _saveMessageToCloud(role: 'user', content: userText);
 
-    if (!_contextReady) {
-      await loadFinancialContext();
+    try {
+      if (!_contextReady) {
+        await loadFinancialContext();
+        progressMessage = _contextReady
+            ? 'Preparing an explanation from available data'
+            : 'Preparing general guidance; personal context is unavailable';
+        notifyListeners();
+      }
+
+      progressMessage = 'Generating a clear response';
+      notifyListeners();
+
+      final reply = await _aiService.ask(userText, history: session.messages);
+      session.messages.add(ChatMessageModel(role: ChatRole.bot, content: reply));
+      session.updatedAt = DateTime.now();
+
+      _saveMessageToCloud(role: 'bot', content: reply);
+    } finally {
+      isSending = false;
+      progressMessage = null;
+      notifyListeners();
     }
-
-    final reply = await _aiService.ask(userText, history: session.messages);
-    session.messages.add(ChatMessageModel(role: ChatRole.bot, content: reply));
-    session.updatedAt = DateTime.now();
-
-    _saveMessageToCloud(role: 'bot', content: reply);
-
-    isSending = false;
-    notifyListeners();
   }
 
   void _saveMessageToCloud({required String role, required String content}) async {

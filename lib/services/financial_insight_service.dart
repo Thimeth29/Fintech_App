@@ -2,13 +2,13 @@
 //
 // The "agent" layer: pulls together live CSE market data with the
 // signed-in user's own expenses and investment history into one text
-// snapshot, then hands that snapshot to FinBot (via AiService) so it can
+// snapshot, then hands that snapshot to the Financial XAI (via AiService) so it can
 // perform financial tasks — spotting overspending, flagging portfolio
 // concentration, comparing today's market movers against what the user
 // already holds — instead of answering from generic knowledge alone.
 //
 // Used two ways:
-//   1. buildSnapshot() — grounds every FinBot chat session in real data.
+//   1. buildSnapshot() — grounds every XAI chat session in available data.
 //   2. generateDailyInsight() — a one-shot "what should I know today"
 //      summary shown as an AI Insights card on the Investments hub.
 
@@ -33,7 +33,7 @@ class FinancialInsightService {
   /// the user's own profile, expenses and investment actions, for use as
   /// an AiService [AiService.new] `financialContext`. [profile] is the raw
   /// row from `profiles` (via AuthService.fetchProfile()) — this is what
-  /// makes FinBot's advice reflect *who* the user is (a student with no
+  /// makes XAI guidance reflect *who* the user is (a student with no
   /// income vs. a working adult with dependents and no emergency fund),
   /// not just what they've spent or traded.
   Future<String> buildSnapshot({
@@ -44,6 +44,10 @@ class FinancialInsightService {
     String? sandboxSummary,
   }) async {
     final buffer = StringBuffer();
+    buffer.writeln(
+      'Snapshot generated at ${DateTime.now().toUtc().toIso8601String()} UTC. '
+      'Market data in this snapshot is not a streaming feed.',
+    );
 
     if (profile != null) {
       final lines = <String>[];
@@ -146,7 +150,7 @@ class FinancialInsightService {
     }
 
     // Practice-only data from the Investment Trainer, labelled as simulated
-    // so FinBot never treats it as the user's real money.
+    // so XAI never treats it as the user's real money.
     if (sandboxSummary != null && sandboxSummary.isNotEmpty) {
       buffer.writeln();
       buffer.writeln(sandboxSummary);

@@ -84,7 +84,9 @@ class FakeSandboxService extends SandboxService {
     final w = wallets[module.id]!;
     final cost = price * quantity + fee;
     if (side != 'buy') throw const SandboxException('invalid_side');
-    if ((w['balance'] as num) < cost) throw const SandboxException('insufficient_balance');
+    if ((w['balance'] as num) < cost) {
+      throw const SandboxException('insufficient_balance');
+    }
     w['balance'] = (w['balance'] as num) - cost;
     final h = {
       'id': 'h-${spec.symbol}',
@@ -178,7 +180,8 @@ Future<void> _loadRealisticFont() async {
     '500': 'medium', '600': 'bold', '700': 'bold', '800': 'black', '900': 'black',
   };
   for (final e in faces.entries) {
-    final file = File('${fontsDir.path}${Platform.pathSeparator}roboto-${e.value}.ttf');
+    final face = '${e.value[0].toUpperCase()}${e.value.substring(1)}';
+    final file = File('${fontsDir.path}${Platform.pathSeparator}Roboto-$face.ttf');
     if (!file.existsSync()) continue;
     for (final family in const ['Poppins', 'Inter']) {
       final loader = FontLoader('${family}_${e.key}')
@@ -302,7 +305,7 @@ void main() {
       expect(find.text('VIRTUAL NET WORTH'), findsOneWidget);
       expect(find.text('CSE Stock Investing'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
     });
 
     for (final m in SandboxModule.values) {
@@ -320,7 +323,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.textContaining('Simulated'), findsWidgets);
         await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(seconds: 5));
+        await tester.pump();
       });
     }
   }
@@ -348,7 +351,7 @@ void main() {
     expect(find.text('Enter a quantity greater than zero.'), findsOneWidget);
     expect(vm.holdings, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
   });
 
   testWidgets('a widget watching the shared view model updates after a trade', (tester) async {

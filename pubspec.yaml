@@ -20,6 +20,7 @@ dependencies:
   google_generative_ai: ^0.4.7
   tflite_flutter: ^0.12.1
   flutter_animate: ^4.5.2
+  flutter_markdown_plus: ^1.1.0
 
 dev_dependencies:
   flutter_test:

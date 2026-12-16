@@ -167,9 +167,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authVm = context.watch<AuthViewModel>();
-    final sandboxVm = context.watch<SandboxViewModel>();
-    final displayName = authVm.displayName.isNotEmpty ? authVm.displayName : 'there';
+    final name = context.select<AuthViewModel, String>((vm) => vm.displayName);
+    final displayName = name.isNotEmpty ? name : 'there';
     final initials = _initialsOf(displayName == 'there' ? '' : displayName);
     return AppBackground(
       child: Scaffold(
@@ -192,7 +191,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ];
             final secondary = <Widget>[
               _buildSuggestedCard(context, _expenseViewModel),
-              _buildSandboxPortfolioCard(context, sandboxVm),
+              Consumer<SandboxViewModel>(
+                builder: (context, svm, _) =>
+                    _buildSandboxPortfolioCard(context, svm),
+              ),
               _buildMarketTodayCard(context),
             ];
 
@@ -261,33 +263,38 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==========================================
   Widget _buildHeaderBar(BuildContext context, String displayName, String initials) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _greeting(),
-              style: AppFonts.text(
-                fontSize: 13,
-                color: AppColors.onGlass,
-                shadows: kTitleShadow,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _greeting(),
+                style: AppFonts.text(
+                  fontSize: 13,
+                  color: AppColors.onGlass,
+                  shadows: kTitleShadow,
+                ),
               ),
-            ),
-            Text(
-              displayName,
-              style: AppFonts.text(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: AppColors.onGlass,
-                letterSpacing: -0.5,
-                shadows: kTitleShadow,
+              Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.text(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.onGlass,
+                  letterSpacing: -0.5,
+                  shadows: kTitleShadow,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        const SizedBox(width: 12),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Stack(
               children: [
@@ -382,22 +389,31 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$monthName spending',
-                style: AppFonts.text(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.onGlassMuted,
+              Expanded(
+                child: Text(
+                  '$monthName spending',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.text(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.onGlassMuted,
+                  ),
                 ),
               ),
-              Text(
-                daysLeft > 0 ? '$daysLeft days left' : 'Last day of the month',
-                style: AppFonts.text(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.onGlassMuted,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  daysLeft > 0 ? '$daysLeft days left' : 'Last day of the month',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: AppFonts.text(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.onGlassMuted,
+                  ),
                 ),
               ),
             ],
@@ -459,11 +475,12 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 20),
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildMetricColumn('Spent', 'Rs ${_formatMoney(spent)}'),
-              _buildMetricColumn('Budget', hasBudget ? 'Rs ${_formatMoney(budget)}' : 'Not set'),
-              _buildMetricColumn('Remaining', hasBudget ? 'Rs ${_formatMoney(remaining)}' : '—'),
+              Expanded(child: _buildMetricColumn('Spent', 'Rs ${_formatMoney(spent)}')),
+              const SizedBox(width: 8),
+              Expanded(child: _buildMetricColumn('Budget', hasBudget ? 'Rs ${_formatMoney(budget)}' : 'Not set')),
+              const SizedBox(width: 8),
+              Expanded(child: _buildMetricColumn('Remaining', hasBudget ? 'Rs ${_formatMoney(remaining)}' : '—')),
             ],
           ),
         ],
@@ -477,11 +494,15 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppFonts.text(fontSize: 12, color: AppColors.onGlassMuted),
         ),
         const SizedBox(height: 2),
         Text(
           value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppFonts.text(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -557,7 +578,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             const SizedBox(height: 20),
             SizedBox(
-              height: 115,
+              height: 136,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -706,7 +727,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       shape: const StadiumBorder(),
                     ),
                     child: Text(
-                      'Ask FinBot about this',
+                      'Ask XAI about this',
                       textAlign: TextAlign.center,
                       style: AppFonts.text(
                         fontSize: 13,
@@ -904,7 +925,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () => open(const SandboxScreen()),
       ),
       _QuickAction(
-        icon: Icons.smart_toy_rounded,
+        icon: Icons.auto_awesome_rounded,
         title: 'Financial AI Coach',
         onTap: () => open(const ChatScreen()),
       ),

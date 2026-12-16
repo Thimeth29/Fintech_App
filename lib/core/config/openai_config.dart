@@ -1,10 +1,5 @@
 class OpenAiConfig {
-  // TODO: paste your OpenAI API key here (or better: load it from
-  // --dart-define=OPENAI_API_KEY=... at build/run time so it never
-  // gets committed to source control).
-  //
-  // Run example:
-  //   flutter run --dart-define=OPENAI_API_KEY=sk-xxxx
+  // Legacy placeholder; the current XAI implementation uses GeminiConfig.
   static const String apiKey = String.fromEnvironment(
     'OPENAI_API_KEY',
     defaultValue: '',

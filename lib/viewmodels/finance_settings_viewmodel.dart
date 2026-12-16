@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../models/finance_settings_model.dart';
 import '../services/finance_data_services.dart';
 
 class FinanceSettingsViewModel extends ChangeNotifier {
-  final FinanceSettingsService _service = FinanceSettingsService();
+  FinanceSettingsViewModel({FinanceSettingsService? service})
+      : _service = service ?? FinanceSettingsService();
+
+  final FinanceSettingsService _service;
 
   String? _userId;
   bool isLoading = false;
@@ -36,17 +40,41 @@ class FinanceSettingsViewModel extends ChangeNotifier {
   }
 
   Future<bool> save({double? monthlyIncome, int? incomeDay}) async {
-    if (!isLoggedIn) return false;
+    if (!isLoggedIn) {
+      errorMessage = 'Sign in before saving income settings.';
+      notifyListeners();
+      return false;
+    }
     try {
       settings = await _service.save(_userId!, monthlyIncome: monthlyIncome, incomeDay: incomeDay) ??
           settings;
       errorMessage = null;
       notifyListeners();
       return true;
-    } catch (_) {
-      errorMessage = 'Could not save income settings.';
+    } catch (error) {
+      errorMessage = _saveError(error);
       notifyListeners();
       return false;
     }
+  }
+
+  String _saveError(Object error) {
+    if (error is PostgrestException) {
+      return switch (error.code) {
+        'PGRST205' ||
+        '42P01' =>
+          'The finance_settings table is missing. Run supabase_schema.sql on the Supabase project configured in the app.',
+        'PGRST204' ||
+        '42P10' =>
+          'The finance_settings schema is outdated. Re-run supabase_schema.sql on the Supabase project configured in the app.',
+        '42501' =>
+          'Supabase blocked this save. Check the finance_settings INSERT and UPDATE row-level security policies.',
+        '23503' =>
+          'This account has no matching profile row. Check the Supabase profile trigger and try signing in again.',
+        _ => 'Supabase error ${error.code ?? 'unknown'}: ${error.message}',
+      };
+    }
+    if (error is StateError) return error.message.toString();
+    return 'Could not save income settings (${error.runtimeType}). Check your connection and sign-in.';
   }
 }

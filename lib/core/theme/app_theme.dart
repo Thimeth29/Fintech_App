@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../platform/app_platform.dart';
+import '../responsive.dart';
 import 'app_fonts.dart';
 
 class AppGradients {
@@ -218,10 +219,12 @@ class AppGlass {
   /// scroll jank. Set to false in main() to disable everywhere.
   static bool blurEnabled = !(kIsWeb && AppPlatform.isMobileOS);
 
-  /// Whether blur should actually be drawn in this context (also honours the
-  /// OS "reduce motion" / disable-animations accessibility setting).
+  /// Blur is reserved for desktop-sized layouts, where backdrop filters are
+  /// less likely to make scrolling janky on mobile GPUs.
   static bool useBlur(BuildContext context) =>
-      blurEnabled && !MediaQuery.disableAnimationsOf(context);
+      blurEnabled &&
+      Responsive.isDesktop(context) &&
+      !MediaQuery.disableAnimationsOf(context);
 
   static List<BoxShadow> get shadow => const [
         BoxShadow(

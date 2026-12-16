@@ -104,7 +104,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
     ('Community', Icons.groups_rounded, AppSection.community),
   ];
   static const _sideTabs = [
-    ('FinBot', Icons.smart_toy_rounded, AppSection.bot),
+    ('XAI', Icons.auto_awesome_rounded, AppSection.bot),
     ('Profile', Icons.person_rounded, AppSection.profile),
   ];
 
@@ -163,7 +163,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   /// Landing-page style: logo left, a centered frosted pill holding the
-  /// main sections, FinBot / Profile on the right, page title underneath.
+  /// main sections, XAI / Profile on the right, page title underneath.
   Widget _desktop(BuildContext context) {
     final pillBar = _FrostedBar(
       radius: 30,
@@ -186,18 +186,18 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                 height: 54,
                 child: Row(
                   children: [
+                    _Brand(onTap: () => _go(context, AppSection.home)),
+                    const SizedBox(width: 16),
                     Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _Brand(onTap: () => _go(context, AppSection.home)),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Align(alignment: Alignment.center, child: pillBar),
                       ),
                     ),
-                    pillBar,
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: _tabs(context, _sideTabs, 8, inBar: false),
-                      ),
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: _tabs(context, _sideTabs, 8, inBar: false),
                     ),
                   ],
                 ),
@@ -220,7 +220,9 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
       child: context.isDesktop ? _desktop(context) : _mobile(context),
     );
     // Android's system back on a tab page would otherwise close the app.
-    if (current == AppSection.home || Navigator.of(context).canPop()) return bar;
+    if (current == AppSection.home || Navigator.of(context).canPop()) {
+      return bar;
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -246,7 +248,7 @@ class AppBottomNav extends StatelessWidget {
     ('Home', Icons.home_rounded, AppSection.home),
     ('Community', Icons.groups_rounded, AppSection.community),
     ('Investments', Icons.trending_up_rounded, AppSection.investments),
-    ('FinBot', Icons.smart_toy_rounded, AppSection.bot),
+    ('XAI', Icons.auto_awesome_rounded, AppSection.bot),
   ];
 
   @override
@@ -355,7 +357,7 @@ class _BottomNavItem extends StatelessWidget {
   final IconData icon;
   final bool active;
 
-  /// FinBot gets a round dark badge, like a floating action.
+  /// XAI gets a round dark badge, like a floating action.
   final bool emphasised;
   final VoidCallback onTap;
 

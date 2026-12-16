@@ -481,15 +481,15 @@ class _ProposalCard extends StatelessWidget {
           TextButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => ChatScreen(
-                title: 'FinBot review',
+                title: 'XAI review',
                 seedContext: 'a group investment proposal',
                 initialPrompt: 'Please give me a neutral review of this group investment proposal: the pros, the cons and '
                     'the main risks, and what questions our group should ask before voting. Don\'t tell us what to do.\n\n'
                     '${p.toFinBotBrief()}',
               ),
             )),
-            icon: const Icon(Icons.smart_toy_outlined, size: 18),
-            label: const Text('Ask FinBot to review'),
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: const Text('Ask XAI to review'),
           ),
           if (p.status == 'approved' && vm.canConfirmMoney)
             TextButton(onPressed: () => _recordInvestment(context, vm, p), child: const Text('Record as invested')),

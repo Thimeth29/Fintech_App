@@ -382,16 +382,16 @@ class LoginRequiredCard extends StatelessWidget {
   }
 }
 
-/// Opens FinBot with a question already typed in.
+/// Opens the Financial XAI with a question already typed in.
 class AskFinBotButton extends StatelessWidget {
   final String prompt;
   final String label;
   final bool dense;
-  const AskFinBotButton({super.key, required this.prompt, this.label = 'Ask FinBot', this.dense = false});
+  const AskFinBotButton({super.key, required this.prompt, this.label = 'Ask XAI', this.dense = false});
 
   static void open(BuildContext context, String prompt) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ChatScreen(
-          title: 'Ask FinBot AI',
+          title: 'Ask Financial XAI',
           seedContext: 'the Investment Trainer (simulated, virtual money)',
           initialPrompt: prompt,
         ),
@@ -405,7 +405,7 @@ class AskFinBotButton extends StatelessWidget {
         visualDensity: dense ? VisualDensity.compact : null,
       ),
       onPressed: () => open(context, prompt),
-      icon: const Icon(Icons.smart_toy_outlined, size: 18),
+      icon: const Icon(Icons.auto_awesome_rounded, size: 18),
       label: Text(label),
     );
   }

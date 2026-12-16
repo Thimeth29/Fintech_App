@@ -126,7 +126,7 @@ class ChatSessionModel {
       case 'EPF, ETF & Taxes':
         return Icons.verified_user_rounded;
       default:
-        return Icons.smart_toy_rounded;
+        return Icons.auto_awesome_rounded;
     }
   }
 

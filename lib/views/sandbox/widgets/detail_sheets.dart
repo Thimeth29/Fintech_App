@@ -1,5 +1,5 @@
 // Bottom sheets for one holding (shares, gold, trading) or one position
-// (FD, T-bill, T-bond), with "Ask FinBot" and close / early-break actions.
+// (FD, T-bill, T-bond), with "Ask XAI" and close / early-break actions.
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
