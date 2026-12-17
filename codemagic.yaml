@@ -18,7 +18,7 @@ workflows:
         script: flutter pub get
       - name: Generate iOS Flutter build settings
         script: |
-          flutter build ios --config-only \
+          flutter build ios --simulator --config-only --no-codesign \
             ${GEMINI_API_KEY:+--dart-define=GEMINI_API_KEY=$GEMINI_API_KEY}
       - name: Build iOS Simulator app
         script: |
