@@ -1,22 +1,11 @@
 workflows:
-  android-firebase-distribution:
-    name: Android - Firebase App Distribution
-    max_build_duration: 30
-    instance_type: linux_x2
+  ios-simulator-test:
+    name: iOS - Simulator test build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
     environment:
       flutter: stable
-      groups:
-        # Create this group in Codemagic (Teams > your team > Environment
-        # variables), containing:
-        #   GCLOUD_SERVICE_ACCOUNT_CREDENTIALS  (secure) - the full JSON
-        #     key of a Firebase service account with App Distribution
-        #     access, pasted as-is
-        #   FIREBASE_APP_ID                     - from Firebase project
-        #     settings > General > Your apps (format: 1:XXXXXXXXXX:android:xxxxxxxx)
-        #   GEMINI_API_KEY                      (secure, optional) - only
-        #     needed if you want FinBot/AI Coach features working in the
-        #     distributed build; omit to ship without them
-        - firebase_credentials
+      xcode: latest
     triggering:
       events:
         - push
@@ -27,16 +16,13 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
-      - name: Build release APK
+      - name: Build iOS Simulator app
         script: |
-          flutter build apk --release \
-            --dart-define=GEMINI_API_KEY=${GEMINI_API_KEY:-}
+          if [ -n "${GEMINI_API_KEY:-}" ]; then
+            flutter build ios --debug --simulator \
+              --dart-define="GEMINI_API_KEY=${GEMINI_API_KEY}"
+          else
+            flutter build ios --debug --simulator
+          fi
     artifacts:
-      - build/app/outputs/flutter-apk/*.apk
-    publishing:
-      firebase:
-        firebase_service_account: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        android:
-          app_id: $FIREBASE_APP_ID
-          groups:
-            - testers
+      - build/ios/iphonesimulator/*.app
