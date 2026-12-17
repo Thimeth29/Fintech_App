@@ -42,9 +42,9 @@ ios/Runner/GeneratedPluginRegistrant.*
 ios/Runner.xcworkspace
 ios/Runner.xcodeproj/project.xcworkspace
 ios/Runner.xcodeproj/xcuserdata
-ios/Flutter/Debug.xcconfig
-ios/Flutter/Release.xcconfig
 ios/Flutter/Generated.xcconfig
+!ios/Flutter/Debug.xcconfig
+!ios/Flutter/Release.xcconfig
 ios/Flutter/ephemeral
 ios/Flutter/App.framework
 ios/Flutter/Flutter.framework
@@ -70,4 +70,4 @@ venv/
 *.pkl
 
 # Flutter dart-define secrets — never commit real keys
-dart_defines.env
+dart_defines.env
